@@ -1,0 +1,28 @@
+POST /triage [201] Job 142 timed out after its third attempt.
+  Status: diagnosed
+  Diagnosis: The latest attempt reached the job's execution timeout.
+  Next step: Compare stage timings in the latest attempt to find which stage consumed the timeout budget.
+  Citation: timeouts#execution-deadline-exceeded
+
+POST /triage [201] Job 401 has an expired retry lease.
+  Status: awaiting_review
+  Diagnosis: The retry lease has been stale for at least fifteen minutes.
+  Next step: Check the previous worker heartbeat and review a simulated restart of the stale attempt.
+  Citation: stale-retries#expired-retry-lease
+  Proposed action: restart
+  Simulated actions in audit: 0
+POST /triage/{id}/review [200] approve
+  Status: approved
+  Simulated actions in audit: 1
+POST /triage/{id}/review [200] approve
+  Status: approved
+  Simulated actions in audit: 1
+
+POST /triage [201] Job 202 died while processing partitions.
+  Status: awaiting_review
+  Diagnosis: Peak worker memory reached the configured memory limit.
+  Next step: Compare memory usage across partitions before reviewing a simulated worker memory increase.
+  Citation: memory-failures#worker-memory-limit
+POST /triage/{id}/review [200] reject
+  Status: rejected
+  Simulated actions in audit: 0
