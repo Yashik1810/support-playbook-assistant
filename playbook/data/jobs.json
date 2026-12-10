@@ -28,7 +28,8 @@
       "state": "failed",
       "attempt_count": 2,
       "signal": "deadline",
-      "timeout_seconds": 180
+      "timeout_seconds": 180,
+      "memory_limit_mb": 512
     },
     "attempts": [
       {
@@ -39,7 +40,8 @@
         "number": 2,
         "outcome": "failed",
         "signal": "deadline",
-        "elapsed_seconds": 181
+        "elapsed_seconds": 181,
+        "peak_memory_mb": 504
       }
     ]
   },
@@ -80,7 +82,8 @@
       "state": "failed",
       "attempt_count": 3,
       "signal": "memory",
-      "memory_limit_mb": 1024
+      "memory_limit_mb": 1024,
+      "timeout_seconds": 300
     },
     "attempts": [
       {
@@ -95,7 +98,8 @@
         "number": 3,
         "outcome": "failed",
         "signal": "memory",
-        "peak_memory_mb": 1050
+        "peak_memory_mb": 1050,
+        "elapsed_seconds": 295
       }
     ]
   },
@@ -129,7 +133,8 @@
       "state": "queued",
       "attempt_count": 0,
       "signal": "queue",
-      "queue_age_seconds": 480
+      "queue_age_seconds": 301,
+      "upstream_ready": true
     },
     "attempts": []
   },
@@ -176,7 +181,8 @@
       "state": "retrying",
       "attempt_count": 1,
       "signal": "stale_retry",
-      "retry_age_seconds": 1320
+      "retry_age_seconds": 901,
+      "queue_age_seconds": 299
     },
     "attempts": [
       {
@@ -253,7 +259,8 @@
       "state": "failed",
       "attempt_count": 2,
       "signal": "schema",
-      "schema_mismatches": 4
+      "schema_mismatches": 4,
+      "rejected_rows": 0
     },
     "attempts": [
       {
@@ -287,7 +294,8 @@
       "state": "failed",
       "attempt_count": 2,
       "signal": "sink_lock",
-      "lock_age_seconds": 360
+      "lock_age_seconds": 360,
+      "timeout_seconds": 450
     },
     "attempts": [
       {
@@ -297,7 +305,8 @@
       {
         "number": 2,
         "outcome": "failed",
-        "signal": "sink_lock"
+        "signal": "sink_lock",
+        "elapsed_seconds": 449
       }
     ]
   },
@@ -321,7 +330,8 @@
       "state": "failed",
       "attempt_count": 2,
       "signal": "bad_rows",
-      "rejected_rows": 37
+      "rejected_rows": 37,
+      "schema_mismatches": 0
     },
     "attempts": [
       {
@@ -340,13 +350,15 @@
       "state": "failed",
       "attempt_count": 1,
       "signal": "deadline",
-      "timeout_seconds": 200
+      "timeout_seconds": 200,
+      "memory_limit_mb": 512
     },
     "attempts": [
       {
         "number": 1,
         "outcome": "failed",
-        "signal": "deadline"
+        "signal": "deadline",
+        "peak_memory_mb": 492
       }
     ]
   },
@@ -355,14 +367,16 @@
       "state": "failed",
       "attempt_count": 1,
       "signal": "deadline",
-      "timeout_seconds": 200
+      "timeout_seconds": 200,
+      "memory_limit_mb": 512
     },
     "attempts": [
       {
         "number": 1,
         "outcome": "failed",
         "signal": "memory",
-        "elapsed_seconds": 200
+        "elapsed_seconds": 200,
+        "peak_memory_mb": 520
       }
     ]
   },
@@ -378,7 +392,7 @@
         "number": 1,
         "outcome": "failed",
         "signal": "deadline",
-        "elapsed_seconds": 95
+        "elapsed_seconds": 399
       }
     ]
   },
@@ -439,5 +453,14 @@
         "outcome": "failed"
       }
     ]
+  },
+  "908": {
+    "status": {
+      "state": "queued",
+      "attempt_count": 0,
+      "signal": "queue",
+      "queue_age_seconds": 299
+    },
+    "attempts": []
   }
 }

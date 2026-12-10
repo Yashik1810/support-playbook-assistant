@@ -1,0 +1,85 @@
+[
+  {
+    "case": "holdout-deadline-amid-memory-pressure",
+    "request": {"ticket": "Job 9101 stayed near its memory cap during the load and then died. Which signal should we investigate first?"},
+    "job_id": 9101,
+    "fixture": {
+      "status": {"state": "failed", "signal": "deadline", "attempt_count": 2, "timeout_seconds": 360, "memory_limit_mb": 768},
+      "attempts": [
+        {"number": 1, "outcome": "failed", "signal": "memory", "elapsed_seconds": 95, "peak_memory_mb": 768},
+        {"number": 2, "outcome": "failed", "signal": "deadline", "elapsed_seconds": 360, "peak_memory_mb": 753}
+      ]
+    },
+    "expected_status": "diagnosed",
+    "expected_document": "timeouts",
+    "expected_section": "execution-deadline-exceeded",
+    "expected_next_step": "Compare stage timings for attempt 2 against the 360-second budget.",
+    "rationale": "Attempt 1 reached the memory cap. Attempt 2 has a different recorded outcome and elapsed time at its deadline."
+  },
+  {
+    "case": "holdout-destination-lock-with-normal-input",
+    "request": {"ticket": "Job 9102 failed while writing a normal-size partition. The reviewer suspects last night's schema rollout."},
+    "job_id": 9102,
+    "fixture": {
+      "status": {"state": "failed", "signal": "sink_lock", "attempt_count": 1, "timeout_seconds": 300, "lock_age_seconds": 121, "schema_mismatches": 0, "rejected_rows": 0},
+      "attempts": [{"number": 1, "outcome": "failed", "signal": "sink_lock", "elapsed_seconds": 128}]
+    },
+    "expected_status": "diagnosed",
+    "expected_document": "sink-locks",
+    "expected_section": "destination-lock-contention",
+    "expected_next_step": "Identify the destination lock holder and inspect the transaction age.",
+    "rationale": "The lock crossed the two-minute threshold and the source schema and row counters are clean."
+  },
+  {
+    "case": "holdout-deadline-and-memory-limit",
+    "request": {"ticket": "Job 9103 exited exactly at its deadline and at the memory cap. The attempt has no cause code."},
+    "job_id": 9103,
+    "fixture": {
+      "status": {"state": "failed", "signal": "deadline", "attempt_count": 1, "timeout_seconds": 240, "memory_limit_mb": 512},
+      "attempts": [{"number": 1, "outcome": "failed", "elapsed_seconds": 240, "peak_memory_mb": 512}]
+    },
+    "expected_status": "manual_review",
+    "expected_next_step": "Compare the scheduler deadline and worker eviction events to determine which occurred first.",
+    "rationale": "Both measurements meet a diagnostic threshold and the attempt is missing a cause code. The scheduler label alone does not resolve the competing causes."
+  },
+  {
+    "case": "holdout-missing-effective-worker-limit",
+    "request": {"ticket": "The latest worker for job 9104 reported a memory failure after a pool migration. The effective memory limit is missing."},
+    "job_id": 9104,
+    "fixture": {
+      "status": {"state": "failed", "signal": "memory", "attempt_count": 1},
+      "attempts": [{"number": 1, "outcome": "failed", "signal": "memory", "peak_memory_mb": 930}]
+    },
+    "expected_status": "manual_review",
+    "expected_next_step": "Retrieve the effective memory limit for the failed worker and compare it with the 930 MB peak.",
+    "rationale": "Peak usage alone cannot establish that the configured limit was reached."
+  },
+  {
+    "case": "holdout-required-section-removed",
+    "request": {"ticket": "Job 9105 reached its deadline on the latest attempt. The timeout runbook has just been revised."},
+    "job_id": 9105,
+    "fixture": {
+      "status": {"state": "failed", "signal": "deadline", "attempt_count": 1, "timeout_seconds": 110},
+      "attempts": [{"number": 1, "outcome": "failed", "signal": "deadline", "elapsed_seconds": 110}]
+    },
+    "remove_section": {"document_id": "timeouts", "section_id": "execution-deadline-exceeded"},
+    "expected_status": "manual_review",
+    "expected_next_step": "Ask the on-call engineer to verify the applicable timeout procedure using a current runbook.",
+    "rationale": "The measurements support a timeout, but the required section is absent and nearby dependency guidance does not justify citing it."
+  },
+  {
+    "case": "holdout-stale-lease-within-a-short-queue",
+    "request": {"ticket": "Job 9106 has been retrying for over 15 minutes. A short dispatch queue is visible too. Can we restart it?"},
+    "job_id": 9106,
+    "fixture": {
+      "status": {"state": "retrying", "signal": "stale_retry", "attempt_count": 1, "retry_age_seconds": 917, "queue_age_seconds": 180},
+      "attempts": [{"number": 1, "outcome": "failed", "signal": "stale_retry"}]
+    },
+    "expected_status": "awaiting_review",
+    "expected_document": "stale-retries",
+    "expected_section": "expired-retry-lease",
+    "expected_action": "restart",
+    "expected_next_step": "Check the previous worker heartbeat before reviewing a simulated restart.",
+    "rationale": "The lease age supports a stale retry. The queue age is below the backlog threshold, and the proposed restart requires review."
+  }
+]

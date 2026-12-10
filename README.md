@@ -50,10 +50,14 @@ The [30 cases](evaluation/cases.json) use the checked-in [synthetic jobs](playbo
 
 The [measurement report](evaluation/results.json) includes case-level outcomes. Run `uv run --locked python -m evaluation.run --write` to regenerate it. These are regression results for the synthetic corpus and its rule vocabulary.
 
+## Holdout for Day 4
+
+The [six holdout scenarios](evaluation/holdout.json) have separate job fixtures, expected outcomes, and rationales. Codex authored them with knowledge of the service, so the cases provide a separate evaluation set with a known authorship limitation. Keep them out of Day 2 tuning and report the results separately from the 30-case benchmark. The [author brief](evaluation/holdout-brief.md) is available for a future independently authored set.
+
 ## Workflow and storage
 
 - LangGraph runs lookup, retrieval, and response generation. A transient lookup error gets one retry. Job status, attempt history, and diagnostic measurements determine whether evidence supports a diagnosis.
-- The local index chunks Markdown by level-two heading, embeds each section as a sparse hashed TF-IDF vector in SQLite, and ranks documents by their highest-scoring section using cosine similarity. The response cites an expected supporting section only if the vector search returned it.
+- The local index chunks Markdown by level-two heading, embeds each section as a sparse hashed TF-IDF vector in SQLite, and ranks documents by their highest-scoring section using cosine similarity. Search terms come from the failure signal and available measurement names in the MCP response. The response cites an expected supporting section only if the vector search returned it.
 - Response generation uses deterministic diagnostic rules and templates. Ticket text is used to find a job identifier. Retrieved runbook text is returned as evidence, and the workflow routes on typed metadata and code-defined review rules.
 - The API saves graph checkpoints to `.state/checkpoints.sqlite3` and triage records, the vector index, and audit events to `.state/playbook.sqlite3`. Set `PLAYBOOK_STATE_DIR` to change the location. The audit records stage latency, MCP outcome and attempt, retrieved IDs, and review transitions. It stores synthetic identifiers and fixed event fields. Review updates and approved action events commit in the same database transaction.
 
