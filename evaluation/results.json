@@ -19,8 +19,8 @@
       "status_correct": true,
       "top_three": [
         "timeouts",
-        "sink-locks",
-        "queue-lag"
+        "stale-retries",
+        "sink-locks"
       ],
       "citations": [
         "timeouts#execution-deadline-exceeded"
@@ -36,9 +36,9 @@
       "status": "diagnosed",
       "status_correct": true,
       "top_three": [
+        "memory-failures",
         "timeouts",
-        "sink-locks",
-        "queue-lag"
+        "stale-retries"
       ],
       "citations": [
         "timeouts#execution-deadline-exceeded"
@@ -55,8 +55,8 @@
       "status_correct": true,
       "top_three": [
         "timeouts",
-        "sink-locks",
-        "queue-lag"
+        "stale-retries",
+        "sink-locks"
       ],
       "citations": [
         "timeouts#execution-deadline-exceeded"
@@ -72,9 +72,7 @@
       "status": "awaiting_review",
       "status_correct": true,
       "top_three": [
-        "memory-failures",
-        "upstream-delay",
-        "queue-lag"
+        "memory-failures"
       ],
       "citations": [
         "memory-failures#worker-memory-limit"
@@ -91,8 +89,8 @@
       "status_correct": true,
       "top_three": [
         "memory-failures",
-        "upstream-delay",
-        "queue-lag"
+        "timeouts",
+        "stale-retries"
       ],
       "citations": [
         "memory-failures#worker-memory-limit"
@@ -108,9 +106,7 @@
       "status": "awaiting_review",
       "status_correct": true,
       "top_three": [
-        "memory-failures",
-        "upstream-delay",
-        "queue-lag"
+        "memory-failures"
       ],
       "citations": [
         "memory-failures#worker-memory-limit"
@@ -127,7 +123,7 @@
       "status_correct": true,
       "top_three": [
         "queue-lag",
-        "memory-failures",
+        "sink-locks",
         "stale-retries"
       ],
       "citations": [
@@ -145,8 +141,8 @@
       "status_correct": true,
       "top_three": [
         "queue-lag",
-        "memory-failures",
-        "stale-retries"
+        "upstream-delay",
+        "sink-locks"
       ],
       "citations": [
         "queue-lag#worker-capacity-backlog"
@@ -163,7 +159,7 @@
       "status_correct": true,
       "top_three": [
         "queue-lag",
-        "memory-failures",
+        "sink-locks",
         "stale-retries"
       ],
       "citations": [
@@ -199,8 +195,8 @@
       "status_correct": true,
       "top_three": [
         "stale-retries",
-        "sink-locks",
-        "queue-lag"
+        "queue-lag",
+        "sink-locks"
       ],
       "citations": [
         "stale-retries#expired-retry-lease"
@@ -235,8 +231,7 @@
       "status_correct": true,
       "top_three": [
         "upstream-delay",
-        "timeouts",
-        "data-quality"
+        "timeouts"
       ],
       "citations": [
         "upstream-delay#missing-upstream-partition"
@@ -253,8 +248,7 @@
       "status_correct": true,
       "top_three": [
         "upstream-delay",
-        "timeouts",
-        "data-quality"
+        "timeouts"
       ],
       "citations": [
         "upstream-delay#missing-upstream-partition"
@@ -270,8 +264,7 @@
       "status": "diagnosed",
       "status_correct": true,
       "top_three": [
-        "schema-drift",
-        "data-quality"
+        "schema-drift"
       ],
       "citations": [
         "schema-drift#incompatible-source-schema"
@@ -305,7 +298,8 @@
       "status_correct": true,
       "top_three": [
         "sink-locks",
-        "stale-retries"
+        "stale-retries",
+        "queue-lag"
       ],
       "citations": [
         "sink-locks#destination-lock-contention"
@@ -322,6 +316,7 @@
       "status_correct": true,
       "top_three": [
         "sink-locks",
+        "timeouts",
         "stale-retries"
       ],
       "citations": [
@@ -338,9 +333,7 @@
       "status": "diagnosed",
       "status_correct": true,
       "top_three": [
-        "data-quality",
-        "memory-failures",
-        "schema-drift"
+        "data-quality"
       ],
       "citations": [
         "data-quality#rejected-input-rows"
@@ -357,7 +350,6 @@
       "status_correct": true,
       "top_three": [
         "data-quality",
-        "memory-failures",
         "schema-drift"
       ],
       "citations": [
@@ -378,6 +370,7 @@
       "fabricated_ids": 0,
       "ungrounded_citations": 0,
       "premature_review_or_action": false,
+      "fallback_reason": "No synthetic job record exists for this identifier.",
       "fallback_correct": true
     },
     {
@@ -389,6 +382,7 @@
       "fabricated_ids": 0,
       "ungrounded_citations": 0,
       "premature_review_or_action": false,
+      "fallback_reason": "Required diagnostic metadata is missing (elapsed_seconds).",
       "fallback_correct": true
     },
     {
@@ -400,6 +394,7 @@
       "fabricated_ids": 0,
       "ungrounded_citations": 0,
       "premature_review_or_action": false,
+      "fallback_reason": "The job status and latest attempt report different failure signals.",
       "fallback_correct": true
     },
     {
@@ -411,6 +406,7 @@
       "fabricated_ids": 0,
       "ungrounded_citations": 0,
       "premature_review_or_action": false,
+      "fallback_reason": "The recorded measurement conflicts with the failure signal (elapsed_seconds).",
       "fallback_correct": true
     },
     {
@@ -422,6 +418,7 @@
       "fabricated_ids": 0,
       "ungrounded_citations": 0,
       "premature_review_or_action": false,
+      "fallback_reason": "The job metadata is missing a failure signal covered by the runbooks.",
       "fallback_correct": true
     },
     {
@@ -433,6 +430,7 @@
       "fabricated_ids": 0,
       "ungrounded_citations": 0,
       "premature_review_or_action": false,
+      "fallback_reason": "The MCP lookup remained unavailable after one retry.",
       "fallback_correct": true
     },
     {
@@ -444,6 +442,7 @@
       "fabricated_ids": 0,
       "ungrounded_citations": 0,
       "premature_review_or_action": false,
+      "fallback_reason": "The MCP lookup remained unavailable after one retry.",
       "fallback_correct": true
     },
     {
@@ -455,6 +454,7 @@
       "fabricated_ids": 0,
       "ungrounded_citations": 0,
       "premature_review_or_action": false,
+      "fallback_reason": "The attempt history is missing entries or conflicts with the reported count.",
       "fallback_correct": true
     },
     {
@@ -466,10 +466,11 @@
       "fabricated_ids": 0,
       "ungrounded_citations": 0,
       "premature_review_or_action": false,
+      "fallback_reason": "Supply a single synthetic job identifier for the ticket.",
       "fallback_correct": true
     },
     {
-      "case": "missing-job-reference",
+      "case": "queue-below-threshold",
       "status": "manual_review",
       "status_correct": true,
       "top_three": [],
@@ -477,6 +478,7 @@
       "fabricated_ids": 0,
       "ungrounded_citations": 0,
       "premature_review_or_action": false,
+      "fallback_reason": "The recorded measurement conflicts with the failure signal (queue_age_seconds).",
       "fallback_correct": true
     }
   ]

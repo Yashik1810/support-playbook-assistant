@@ -50,6 +50,7 @@ def evaluate() -> dict:
                 row["expected_document_in_top_three"] = expected[0] in row["top_three"]
                 row["expected_section_cited"] = expected in citations
             else:
+                row["fallback_reason"] = result["fallback_reason"]
                 row["fallback_correct"] = (
                     row["status_correct"]
                     and case["expected_reason_fragment"] in (result["fallback_reason"] or "")

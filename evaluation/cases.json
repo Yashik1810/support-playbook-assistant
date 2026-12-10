@@ -11,7 +11,7 @@
   {
     "case": "task-deadline",
     "request": {
-      "ticket": "The daily partition hit its wall clock budget (job #143)."
+      "ticket": "Job 143 ran past its wall-clock budget and was also close to its memory cap."
     },
     "expected_status": "diagnosed",
     "expected_document": "timeouts",
@@ -39,7 +39,7 @@
   {
     "case": "memory-after-retries",
     "request": {
-      "ticket": "Job 202 died while processing partitions."
+      "ticket": "Job 202 died on the third attempt. It looked like either a timeout or a worker eviction."
     },
     "expected_status": "awaiting_review",
     "expected_document": "memory-failures",
@@ -93,7 +93,7 @@
   {
     "case": "stale-worker",
     "request": {
-      "ticket": "The retry worker for job 402 has stopped updating."
+      "ticket": "The retry worker for job 402 stopped updating. The scheduler also shows a queued interval."
     },
     "expected_status": "awaiting_review",
     "expected_document": "stale-retries",
@@ -138,7 +138,7 @@
   {
     "case": "changed-contract",
     "request": {
-      "ticket": "Job 602 rejects the latest schema."
+      "ticket": "Job 602 failed contract validation. The producer suspects bad rows in the last batch."
     },
     "expected_status": "diagnosed",
     "expected_document": "schema-drift",
@@ -156,7 +156,7 @@
   {
     "case": "long-transaction",
     "request": {
-      "ticket": "Job 702 reported a held transaction."
+      "ticket": "Job 702 looked like a timeout while writing. The destination reported a held transaction."
     },
     "expected_status": "diagnosed",
     "expected_document": "sink-locks",
@@ -174,7 +174,7 @@
   {
     "case": "validation-batch",
     "request": {
-      "ticket": "Job 802 dropped a set of malformed records."
+      "ticket": "Job 802 quarantined a batch after a producer rollout. The schema change is the first suspect."
     },
     "expected_status": "diagnosed",
     "expected_document": "data-quality",
@@ -191,7 +191,7 @@
   {
     "case": "missing-elapsed-time",
     "request": {
-      "ticket": "Job 901 timed out."
+      "ticket": "Job 901 reported a timeout. The elapsed-time sample is missing, but memory telemetry is available."
     },
     "expected_status": "manual_review",
     "expected_reason_fragment": "metadata is missing (elapsed_seconds)"
@@ -199,7 +199,7 @@
   {
     "case": "conflicting-signals",
     "request": {
-      "ticket": "Job 902 may have timed out."
+      "ticket": "Job 902 reached its deadline in the scheduler, but the worker summary reports an eviction."
     },
     "expected_status": "manual_review",
     "expected_reason_fragment": "different failure signals"
@@ -207,7 +207,7 @@
   {
     "case": "conflicting-timing",
     "request": {
-      "ticket": "Job 903 timed out."
+      "ticket": "Job 903 was labeled timed out, although its attempt ended one second below the configured deadline."
     },
     "expected_status": "manual_review",
     "expected_reason_fragment": "measurement conflicts"
@@ -253,11 +253,11 @@
     "expected_reason_fragment": "single synthetic job"
   },
   {
-    "case": "missing-job-reference",
+    "case": "queue-below-threshold",
     "request": {
-      "ticket": "The ingestion workflow timed out."
+      "ticket": "Job 908 has been queued for 4m 59s. Is this a worker-capacity backlog?"
     },
     "expected_status": "manual_review",
-    "expected_reason_fragment": "single synthetic job"
+    "expected_reason_fragment": "measurement conflicts with the failure signal (queue_age_seconds)"
   }
 ]
