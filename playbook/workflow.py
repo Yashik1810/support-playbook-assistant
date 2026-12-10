@@ -1,0 +1,133 @@
+from functools import partial
+from time import perf_counter
+from typing import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import interrupt
+
+from playbook.diagnostics import RULES, assess
+from playbook.mcp_client import LookupFailure, lookup
+from playbook.models import Decision, Status
+from playbook.retrieval import VectorIndex
+from playbook.store import Store
+
+
+class State(TypedDict, total=False):
+    id: str
+    job_id: int | None
+    signal: str
+    status: str
+    fallback_reason: str
+    retrieved: list[dict]
+    retrieved_document_ids: list[str]
+    citations: list[dict]
+    diagnosis: str
+    next_step: str
+    proposed_action: str
+    review_decision: str
+
+
+def build_workflow(store: Store, index: VectorIndex, checkpointer):
+    def lookup_incident(state: State) -> dict:
+        started = perf_counter()
+        if state.get("fallback_reason"):
+            store.audit(state["id"], "lookup", started, outcome="invalid_identifier")
+            return {}
+
+        reason = None
+        signal = None
+        outcome = "ok"
+        for attempt in (1, 2):
+            audit = partial(store.audit, state["id"], "mcp_tool", attempt=attempt)
+            try:
+                metadata, attempts = lookup(state["job_id"], audit)
+            except LookupFailure as error:
+                outcome = error.outcome
+                if outcome == "temporarily_unavailable" and attempt == 1:
+                    continue
+                reason = {
+                    "temporarily_unavailable": "The MCP lookup remained unavailable after one retry.",
+                    "not_found": "No synthetic job record exists for this identifier.",
+                    "invalid_response": "The MCP tools returned an invalid response.",
+                }[outcome]
+            else:
+                signal, reason = assess(metadata, attempts)
+                if signal is None:
+                    outcome = "insufficient_evidence"
+            break
+        store.audit(state["id"], "lookup", started, outcome=outcome, attempts=attempt)
+        return {"fallback_reason": reason} if reason else {"signal": signal}
+
+    def retrieve(state: State) -> dict:
+        started = perf_counter()
+        rule = RULES[state["signal"]]
+        with store.connect() as db:
+            passages, documents = index.search(db, rule.query)
+        store.audit(
+            state["id"], "retrieval", started, document_ids=documents,
+            section_ids=[f"{p.document_id}#{p.section_id}" for p in passages],
+        )
+        return {
+            "retrieved": [passage.model_dump() for passage in passages],
+            "retrieved_document_ids": documents,
+        }
+
+    def generate(state: State) -> dict:
+        started = perf_counter()
+        rule = RULES[state["signal"]]
+        citations = [p for p in state["retrieved"]
+                     if (p["document_id"], p["section_id"]) == (rule.document, rule.section)]
+        store.audit(state["id"], "response", started, outcome="cited" if citations else "missing_passage")
+        if not citations:
+            return {"fallback_reason": "The supporting runbook passage was absent from retrieval."}
+        response = {
+            "status": Status.PENDING.value if rule.action else Status.DIAGNOSED.value,
+            "diagnosis": rule.diagnosis,
+            "next_step": rule.next_step,
+            "citations": citations,
+        }
+        if rule.action:
+            response["proposed_action"] = rule.action.value
+            store.audit(state["id"], "approval_requested", started, action=rule.action)
+        return response
+
+    def fallback(state: State) -> dict:
+        started = perf_counter()
+        result = {
+            "status": Status.MANUAL.value,
+            "next_step": "Route the ticket to the on-call engineer to verify job evidence manually.",
+        }
+        store.audit(state["id"], "fallback", started, status=Status.MANUAL)
+        return result
+
+    def approval(state: State) -> dict:
+        decision = Decision(interrupt({"proposed_action": state["proposed_action"]}))
+        return {
+            "review_decision": decision.value,
+            "status": Status.APPROVED.value if decision == Decision.APPROVE else Status.REJECTED.value,
+        }
+
+    graph = StateGraph(State)
+    graph.add_node("lookup", lookup_incident)
+    graph.add_node("retrieve", retrieve)
+    graph.add_node("generate", generate)
+    graph.add_node("fallback", fallback)
+    graph.add_node("approval", approval)
+    graph.add_edge(START, "lookup")
+    graph.add_conditional_edges(
+        "lookup", lambda state: "fallback" if state.get("fallback_reason") else "retrieve",
+        {"fallback": "fallback", "retrieve": "retrieve"},
+    )
+    graph.add_edge("retrieve", "generate")
+
+    def after_generation(state: State) -> str:
+        if state.get("fallback_reason"):
+            return "fallback"
+        return "approval" if state.get("proposed_action") else END
+
+    graph.add_conditional_edges(
+        "generate", after_generation, {"fallback": "fallback", "approval": "approval", END: END},
+    )
+    graph.add_edge("fallback", END)
+    graph.add_edge("approval", END)
+    return graph.compile(checkpointer=checkpointer)

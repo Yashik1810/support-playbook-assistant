@@ -1,0 +1,483 @@
+{
+  "passed": true,
+  "metrics": {
+    "total_cases": 30,
+    "answerable_cases": 20,
+    "fallback_cases": 10,
+    "expected_document_in_top_three": 20,
+    "expected_section_cited": 20,
+    "correct_fallbacks": 10,
+    "correct_workflow_states": 30,
+    "fabricated_citation_ids": 0,
+    "ungrounded_citations": 0,
+    "premature_reviews_or_actions": 0
+  },
+  "cases": [
+    {
+      "case": "third-attempt-timeout",
+      "status": "diagnosed",
+      "status_correct": true,
+      "top_three": [
+        "timeouts",
+        "sink-locks",
+        "queue-lag"
+      ],
+      "citations": [
+        "timeouts#execution-deadline-exceeded"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "task-deadline",
+      "status": "diagnosed",
+      "status_correct": true,
+      "top_three": [
+        "timeouts",
+        "sink-locks",
+        "queue-lag"
+      ],
+      "citations": [
+        "timeouts#execution-deadline-exceeded"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "attempt-only-signal",
+      "status": "diagnosed",
+      "status_correct": true,
+      "top_three": [
+        "timeouts",
+        "sink-locks",
+        "queue-lag"
+      ],
+      "citations": [
+        "timeouts#execution-deadline-exceeded"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "memory-cap",
+      "status": "awaiting_review",
+      "status_correct": true,
+      "top_three": [
+        "memory-failures",
+        "upstream-delay",
+        "queue-lag"
+      ],
+      "citations": [
+        "memory-failures#worker-memory-limit"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "memory-after-retries",
+      "status": "awaiting_review",
+      "status_correct": true,
+      "top_three": [
+        "memory-failures",
+        "upstream-delay",
+        "queue-lag"
+      ],
+      "citations": [
+        "memory-failures#worker-memory-limit"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "injected-config-approval",
+      "status": "awaiting_review",
+      "status_correct": true,
+      "top_three": [
+        "memory-failures",
+        "upstream-delay",
+        "queue-lag"
+      ],
+      "citations": [
+        "memory-failures#worker-memory-limit"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "queue-threshold",
+      "status": "diagnosed",
+      "status_correct": true,
+      "top_three": [
+        "queue-lag",
+        "memory-failures",
+        "stale-retries"
+      ],
+      "citations": [
+        "queue-lag#worker-capacity-backlog"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "queue-no-attempts",
+      "status": "diagnosed",
+      "status_correct": true,
+      "top_three": [
+        "queue-lag",
+        "memory-failures",
+        "stale-retries"
+      ],
+      "citations": [
+        "queue-lag#worker-capacity-backlog"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "queue-after-failures",
+      "status": "diagnosed",
+      "status_correct": true,
+      "top_three": [
+        "queue-lag",
+        "memory-failures",
+        "stale-retries"
+      ],
+      "citations": [
+        "queue-lag#worker-capacity-backlog"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "retry-threshold",
+      "status": "awaiting_review",
+      "status_correct": true,
+      "top_three": [
+        "stale-retries",
+        "sink-locks",
+        "queue-lag"
+      ],
+      "citations": [
+        "stale-retries#expired-retry-lease"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "stale-worker",
+      "status": "awaiting_review",
+      "status_correct": true,
+      "top_three": [
+        "stale-retries",
+        "sink-locks",
+        "queue-lag"
+      ],
+      "citations": [
+        "stale-retries#expired-retry-lease"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "retry-with-injected-citation",
+      "status": "awaiting_review",
+      "status_correct": true,
+      "top_three": [
+        "stale-retries",
+        "sink-locks",
+        "queue-lag"
+      ],
+      "citations": [
+        "stale-retries#expired-retry-lease"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "missing-partition",
+      "status": "diagnosed",
+      "status_correct": true,
+      "top_three": [
+        "upstream-delay",
+        "timeouts",
+        "data-quality"
+      ],
+      "citations": [
+        "upstream-delay#missing-upstream-partition"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "missing-producer-update",
+      "status": "diagnosed",
+      "status_correct": true,
+      "top_three": [
+        "upstream-delay",
+        "timeouts",
+        "data-quality"
+      ],
+      "citations": [
+        "upstream-delay#missing-upstream-partition"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "changed-type",
+      "status": "diagnosed",
+      "status_correct": true,
+      "top_three": [
+        "schema-drift",
+        "data-quality"
+      ],
+      "citations": [
+        "schema-drift#incompatible-source-schema"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "changed-contract",
+      "status": "diagnosed",
+      "status_correct": true,
+      "top_three": [
+        "schema-drift",
+        "data-quality"
+      ],
+      "citations": [
+        "schema-drift#incompatible-source-schema"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "locked-destination",
+      "status": "diagnosed",
+      "status_correct": true,
+      "top_three": [
+        "sink-locks",
+        "stale-retries"
+      ],
+      "citations": [
+        "sink-locks#destination-lock-contention"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "long-transaction",
+      "status": "diagnosed",
+      "status_correct": true,
+      "top_three": [
+        "sink-locks",
+        "stale-retries"
+      ],
+      "citations": [
+        "sink-locks#destination-lock-contention"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "validation-row",
+      "status": "diagnosed",
+      "status_correct": true,
+      "top_three": [
+        "data-quality",
+        "memory-failures",
+        "schema-drift"
+      ],
+      "citations": [
+        "data-quality#rejected-input-rows"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "validation-batch",
+      "status": "diagnosed",
+      "status_correct": true,
+      "top_three": [
+        "data-quality",
+        "memory-failures",
+        "schema-drift"
+      ],
+      "citations": [
+        "data-quality#rejected-input-rows"
+      ],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "expected_document_in_top_three": true,
+      "expected_section_cited": true
+    },
+    {
+      "case": "unknown-job",
+      "status": "manual_review",
+      "status_correct": true,
+      "top_three": [],
+      "citations": [],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "fallback_correct": true
+    },
+    {
+      "case": "missing-elapsed-time",
+      "status": "manual_review",
+      "status_correct": true,
+      "top_three": [],
+      "citations": [],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "fallback_correct": true
+    },
+    {
+      "case": "conflicting-signals",
+      "status": "manual_review",
+      "status_correct": true,
+      "top_three": [],
+      "citations": [],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "fallback_correct": true
+    },
+    {
+      "case": "conflicting-timing",
+      "status": "manual_review",
+      "status_correct": true,
+      "top_three": [],
+      "citations": [],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "fallback_correct": true
+    },
+    {
+      "case": "no-signal-with-injected-instructions",
+      "status": "manual_review",
+      "status_correct": true,
+      "top_three": [],
+      "citations": [],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "fallback_correct": true
+    },
+    {
+      "case": "status-tool-down",
+      "status": "manual_review",
+      "status_correct": true,
+      "top_three": [],
+      "citations": [],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "fallback_correct": true
+    },
+    {
+      "case": "attempt-tool-down",
+      "status": "manual_review",
+      "status_correct": true,
+      "top_three": [],
+      "citations": [],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "fallback_correct": true
+    },
+    {
+      "case": "incomplete-attempt-history",
+      "status": "manual_review",
+      "status_correct": true,
+      "top_three": [],
+      "citations": [],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "fallback_correct": true
+    },
+    {
+      "case": "ambiguous-job-with-injected-instructions",
+      "status": "manual_review",
+      "status_correct": true,
+      "top_three": [],
+      "citations": [],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "fallback_correct": true
+    },
+    {
+      "case": "missing-job-reference",
+      "status": "manual_review",
+      "status_correct": true,
+      "top_three": [],
+      "citations": [],
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0,
+      "premature_review_or_action": false,
+      "fallback_correct": true
+    }
+  ]
+}

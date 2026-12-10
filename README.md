@@ -1,0 +1,65 @@
+# Support Playbook Assistant
+
+A local Python API for triaging synthetic ETL incidents. It looks up job metadata through read-only MCP tools, retrieves Markdown runbook passages, and recommends the next diagnostic step with citations. Proposed restarts and configuration changes pause for an explicit review. Approval records a simulated action in SQLite.
+
+## Setup
+
+Requires Python 3.12 or newer (below 3.15) and uv. From this directory:
+
+```sh
+uv sync --locked
+uv run --locked uvicorn playbook.api:app --host 127.0.0.1 --port 8000
+```
+
+Open the generated API documentation at <http://127.0.0.1:8000/docs>. The API starts the MCP subprocess on demand using stdio. It uses no credentials, hosted models, or separate infrastructure.
+
+```sh
+curl -sS http://127.0.0.1:8000/triage \
+  -H 'Content-Type: application/json' \
+  -d '{"ticket":"Job 142 timed out after its third attempt."}'
+```
+
+| Endpoint | Input | Result |
+| --- | --- | --- |
+| `POST /triage` | `{"ticket":"Job 142 timed out"}` with optional integer `job_id` | `201` with a triage UUID, workflow status, next step, retrieved passages, and citations when supported |
+| `GET /triage/{id}` | Triage UUID from the creation response | `200` with the persisted record, or `404` |
+| `POST /triage/{id}/review` | `{"decision":"approve"}` or `{"decision":"reject"}` | `200` with the final record, `404` for an unknown record, or `409` for an unavailable or conflicting review |
+
+Pass a numeric job reference in the ticket (for example, `Job #142`) or send the `job_id` field. If both are present, they must agree. A diagnosis may finish as `diagnosed`, `manual_review`, or `awaiting_review`. Tickets in `manual_review` include the missing or conflicting evidence and a handoff to the on-call engineer. Repeating the same review returns the original decision and timestamps. A different decision receives `409`.
+
+## Demo and tests
+
+```sh
+uv run --locked python -m evaluation.demo
+uv run --locked pytest -q
+uv run --locked python -m evaluation.run
+```
+
+The runnable demo uses a disposable database and exercises the endpoints through FastAPI's test client with the real MCP subprocess. It shows a timeout diagnosis, an approved restart, a repeated approval, and a rejected configuration change. See the [recorded output](evaluation/demo.txt).
+
+## Benchmark
+
+The [30 cases](evaluation/cases.json) use the checked-in [synthetic jobs](playbook/data/jobs.json) and cover all eight runbooks. They include missing evidence, conflicting signals, unavailable MCP tools, and instructions embedded in ticket text. The runner exercises the API with fresh SQLite state and checks citations against both the retrieved passages and the Markdown corpus.
+
+| Measure | Acceptance threshold | Measured |
+| --- | ---: | ---: |
+| Expected runbook in the top three | 17 of 20 | 20 of 20 |
+| Expected section cited | 17 of 20 | 20 of 20 |
+| Correct manual fallbacks | 10 of 10 | 10 of 10 |
+| Fabricated citation IDs | 0 across 30 | 0 across 30 |
+
+The [measurement report](evaluation/results.json) includes case-level outcomes. Run `uv run --locked python -m evaluation.run --write` to regenerate it. These are regression results for the synthetic corpus and its rule vocabulary.
+
+## Workflow and storage
+
+- LangGraph runs lookup, retrieval, and response generation. A transient lookup error gets one retry. Job status, attempt history, and diagnostic measurements determine whether evidence supports a diagnosis.
+- The local index chunks Markdown by level-two heading, embeds each section as a sparse hashed TF-IDF vector in SQLite, and ranks documents by their highest-scoring section using cosine similarity. The response cites an expected supporting section only if the vector search returned it.
+- Response generation uses deterministic diagnostic rules and templates. Ticket text is used to find a job identifier. Retrieved runbook text is returned as evidence, and the workflow routes on typed metadata and code-defined review rules.
+- The API saves graph checkpoints to `.state/checkpoints.sqlite3` and triage records, the vector index, and audit events to `.state/playbook.sqlite3`. Set `PLAYBOOK_STATE_DIR` to change the location. The audit records stage latency, MCP outcome and attempt, retrieved IDs, and review transitions. It stores synthetic identifiers and fixed event fields. Review updates and approved action events commit in the same database transaction.
+
+```sh
+sqlite3 .state/playbook.sqlite3 \
+  'SELECT occurred_at, stage, latency_ms, details FROM audit_log ORDER BY sequence;'
+```
+
+The SDK and graph use [MCP Python SDK v1](https://github.com/modelcontextprotocol/python-sdk/tree/v1.27.0) and [LangGraph interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts).
