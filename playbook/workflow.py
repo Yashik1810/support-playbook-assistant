@@ -8,7 +8,7 @@ from langgraph.types import interrupt
 from playbook.diagnostics import RULES, assess
 from playbook.mcp_client import LookupFailure, lookup
 from playbook.models import Decision, Status
-from playbook.retrieval import VectorIndex
+from playbook.retrieval import VectorIndex, evidence_query
 from playbook.store import Store
 
 
@@ -16,6 +16,7 @@ class State(TypedDict, total=False):
     id: str
     job_id: int | None
     signal: str
+    search_query: str
     status: str
     fallback_reason: str
     retrieved: list[dict]
@@ -56,13 +57,14 @@ def build_workflow(store: Store, index: VectorIndex, checkpointer):
                     outcome = "insufficient_evidence"
             break
         store.audit(state["id"], "lookup", started, outcome=outcome, attempts=attempt)
-        return {"fallback_reason": reason} if reason else {"signal": signal}
+        if reason:
+            return {"fallback_reason": reason}
+        return {"signal": signal, "search_query": evidence_query(metadata, attempts)}
 
     def retrieve(state: State) -> dict:
         started = perf_counter()
-        rule = RULES[state["signal"]]
         with store.connect() as db:
-            passages, documents = index.search(db, rule.query)
+            passages, documents = index.search(db, state["search_query"])
         store.audit(
             state["id"], "retrieval", started, document_ids=documents,
             section_ids=[f"{p.document_id}#{p.section_id}" for p in passages],
