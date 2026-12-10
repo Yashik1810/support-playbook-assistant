@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 from sqlite3 import Connection
 
-from playbook.models import Passage
+from playbook.models import Attempt, JobStatus, Passage
 
 
 HEADING = re.compile(r"^## ([^\n]+)$", re.MULTILINE)
@@ -17,6 +17,16 @@ STOP_WORDS = set("a an and are as at be by for from in is it of on or the to was
 
 def terms(text: str) -> list[str]:
     return [word for word in re.findall(r"[a-z][a-z0-9]+", text.lower()) if word not in STOP_WORDS]
+
+
+def evidence_query(status: JobStatus, attempts: list[Attempt]) -> str:
+    """Search using the signal and measurement names present in the MCP evidence."""
+    latest = max(attempts, key=lambda attempt: attempt.number, default=None)
+    signal = status.signal or (latest.signal if latest else None)
+    fields = list(status.model_dump(exclude={"state", "signal", "attempt_count"}, exclude_none=True))
+    if latest is not None:
+        fields.extend(latest.model_dump(exclude={"number", "outcome", "signal"}, exclude_none=True))
+    return " ".join(filter(None, [signal, *fields])).replace("_", " ")
 
 
 def read_runbooks(directory: Path) -> list[Passage]:

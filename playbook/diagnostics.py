@@ -9,7 +9,6 @@ from playbook.models import Action, Attempt, JobStatus
 class Rule:
     document: str
     section: str
-    query: str
     state: str
     measurement: str
     condition: Callable
@@ -22,14 +21,14 @@ class Rule:
 RULES = {
     "deadline": Rule(
         "timeouts", "execution-deadline-exceeded",
-        "execution deadline exceeded timeout elapsed seconds stage timings", "failed",
+        "failed",
         "elapsed_seconds", ge, "timeout_seconds",
         "The latest attempt reached the job's execution timeout.",
         "Compare stage timings in the latest attempt to find which stage consumed the timeout budget.",
     ),
     "memory": Rule(
         "memory-failures", "worker-memory-limit",
-        "worker memory limit out of memory peak usage partition skew", "failed",
+        "failed",
         "peak_memory_mb", ge, "memory_limit_mb",
         "Peak worker memory reached the configured memory limit.",
         "Compare memory usage across partitions before reviewing a simulated worker memory increase.",
@@ -37,14 +36,14 @@ RULES = {
     ),
     "queue": Rule(
         "queue-lag", "worker-capacity-backlog",
-        "worker capacity backlog queue lag scheduler queued worker slots", "queued",
+        "queued",
         "queue_age_seconds", ge, 300,
         "The job has been queued for at least five minutes.",
         "Check scheduler queue depth and available worker slots for this job's pool.",
     ),
     "stale_retry": Rule(
         "stale-retries", "expired-retry-lease",
-        "expired retry lease stale retry heartbeat scheduler retry age", "retrying",
+        "retrying",
         "retry_age_seconds", ge, 900,
         "The retry lease has been stale for at least fifteen minutes.",
         "Check the previous worker heartbeat and review a simulated restart of the stale attempt.",
@@ -52,28 +51,28 @@ RULES = {
     ),
     "upstream": Rule(
         "upstream-delay", "missing-upstream-partition",
-        "missing upstream partition dependency producer watermark availability", "blocked",
+        "blocked",
         "upstream_ready", eq, False,
         "The required upstream partition is unavailable.",
         "Check the producer watermark for the expected partition.",
     ),
     "schema": Rule(
         "schema-drift", "incompatible-source-schema",
-        "incompatible source schema drift changed column types contract diff", "failed",
+        "failed",
         "schema_mismatches", gt, 0,
         "The source schema differs from the pipeline contract.",
         "Compare the incoming column names and types with the last accepted schema.",
     ),
     "sink_lock": Rule(
         "sink-locks", "destination-lock-contention",
-        "destination lock contention blocked transaction lock holder age", "failed",
+        "failed",
         "lock_age_seconds", ge, 120,
         "A destination lock has been held for at least two minutes.",
         "Identify the destination lock holder and inspect its transaction age.",
     ),
     "bad_rows": Rule(
         "data-quality", "rejected-input-rows",
-        "rejected input rows data quality validation failure quarantine sample", "failed",
+        "failed",
         "rejected_rows", gt, 0,
         "The pipeline rejected input rows during validation.",
         "Inspect a quarantined sample and identify the first failed validation rule.",
