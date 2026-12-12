@@ -1,6 +1,7 @@
 """A local SQLite vector index over Markdown sections."""
 
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from hashlib import blake2b
 import json
 import math
@@ -17,6 +18,11 @@ STOP_WORDS = set("a an and are as at be by for from in is it of on or the to was
 
 def terms(text: str) -> list[str]:
     return [word for word in re.findall(r"[a-z][a-z0-9]+", text.lower()) if word not in STOP_WORDS]
+
+
+def terms_with_bigrams(text: str) -> list[str]:
+    words = terms(text)
+    return [*words, *(f"{left} {right}" for left, right in zip(words, words[1:]))]
 
 
 def evidence_query(status: JobStatus, attempts: list[Attempt]) -> str:
@@ -49,9 +55,9 @@ def read_runbooks(directory: Path) -> list[Passage]:
     return passages
 
 
-def embed(text: str, idf: dict[str, float]) -> dict[int, float]:
+def embed(features: list[str], idf: dict[str, float]) -> dict[int, float]:
     values: dict[int, float] = defaultdict(float)
-    for word, count in Counter(terms(text)).items():
+    for word, count in Counter(features).items():
         if word in idf:
             slot = int.from_bytes(blake2b(word.encode(), digest_size=4).digest(), "big") % 4096
             values[slot] += (1 + math.log(count)) * idf[word]
@@ -60,10 +66,16 @@ def embed(text: str, idf: dict[str, float]) -> dict[int, float]:
 
 
 class VectorIndex:
-    def __init__(self, connection: Connection, directory: Path):
+    def __init__(
+        self, connection: Connection, directory: Path, *, tokenize: Callable[[str], list[str]] = terms_with_bigrams,
+    ):
+        self.tokenize = tokenize
         passages = read_runbooks(directory)
-        corpus = [f"{passage.heading} {passage.heading} {passage.passage}" for passage in passages]
-        frequencies = Counter(word for document in corpus for word in set(terms(document)))
+        corpus = [
+            tokenize(f"{passage.heading} {passage.heading} {passage.passage}")
+            for passage in passages
+        ]
+        frequencies = Counter(word for document in corpus for word in set(document))
         self.idf = {word: 1 + math.log((1 + len(corpus)) / (1 + count))
                     for word, count in frequencies.items()}
         with connection:
@@ -76,12 +88,12 @@ class VectorIndex:
             connection.execute("DELETE FROM runbook_vectors")
             connection.executemany(
                 "INSERT INTO runbook_vectors VALUES (?, ?, ?, ?)",
-                [(p.document_id, p.section_id, p.model_dump_json(), json.dumps(embed(text, self.idf)))
-                 for p, text in zip(passages, corpus, strict=True)],
+                [(p.document_id, p.section_id, p.model_dump_json(), json.dumps(embed(features, self.idf)))
+                 for p, features in zip(passages, corpus, strict=True)],
             )
 
     def search(self, connection: Connection, query: str) -> tuple[list[Passage], list[str]]:
-        vector = embed(query, self.idf)
+        vector = embed(self.tokenize(query), self.idf)
         matches = []
         for body, saved in connection.execute("SELECT passage, embedding FROM runbook_vectors"):
             score = sum(vector.get(int(slot), 0) * value for slot, value in json.loads(saved).items())

@@ -1,0 +1,669 @@
+{
+  "answerable_cases": 20,
+  "metrics": {
+    "keyword": {
+      "expected_document_first": 16,
+      "expected_document_in_top_three": 20,
+      "expected_section_first": 16,
+      "expected_section_available": 20
+    },
+    "unigram_vector": {
+      "expected_document_first": 19,
+      "expected_document_in_top_three": 20,
+      "expected_section_first": 16,
+      "expected_section_available": 20
+    },
+    "bigram_vector": {
+      "expected_document_first": 19,
+      "expected_document_in_top_three": 20,
+      "expected_section_first": 19,
+      "expected_section_available": 20
+    }
+  },
+  "cases": [
+    {
+      "case": "third-attempt-timeout",
+      "expected_section": "timeouts#execution-deadline-exceeded",
+      "keyword": {
+        "top_three": [
+          "timeouts",
+          "queue-lag",
+          "sink-locks"
+        ],
+        "top_section": "timeouts#execution-deadline-exceeded",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "timeouts",
+          "stale-retries",
+          "sink-locks"
+        ],
+        "top_section": "timeouts#execution-deadline-exceeded",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "timeouts",
+          "data-quality",
+          "stale-retries"
+        ],
+        "top_section": "timeouts#execution-deadline-exceeded",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "task-deadline",
+      "expected_section": "timeouts#execution-deadline-exceeded",
+      "keyword": {
+        "top_three": [
+          "memory-failures",
+          "timeouts",
+          "queue-lag"
+        ],
+        "top_section": "memory-failures#worker-memory-limit",
+        "expected_document_rank": 2,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "memory-failures",
+          "timeouts",
+          "stale-retries"
+        ],
+        "top_section": "memory-failures#worker-memory-limit",
+        "expected_document_rank": 2,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "memory-failures",
+          "timeouts",
+          "data-quality"
+        ],
+        "top_section": "memory-failures#worker-memory-limit",
+        "expected_document_rank": 2,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "attempt-only-signal",
+      "expected_section": "timeouts#execution-deadline-exceeded",
+      "keyword": {
+        "top_three": [
+          "timeouts",
+          "queue-lag",
+          "sink-locks"
+        ],
+        "top_section": "timeouts#execution-deadline-exceeded",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "timeouts",
+          "stale-retries",
+          "sink-locks"
+        ],
+        "top_section": "timeouts#execution-deadline-exceeded",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "timeouts",
+          "data-quality",
+          "stale-retries"
+        ],
+        "top_section": "timeouts#execution-deadline-exceeded",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "memory-cap",
+      "expected_section": "memory-failures#worker-memory-limit",
+      "keyword": {
+        "top_three": [
+          "memory-failures"
+        ],
+        "top_section": "memory-failures#worker-memory-limit",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "memory-failures"
+        ],
+        "top_section": "memory-failures#worker-memory-limit",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "memory-failures"
+        ],
+        "top_section": "memory-failures#worker-memory-limit",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "memory-after-retries",
+      "expected_section": "memory-failures#worker-memory-limit",
+      "keyword": {
+        "top_three": [
+          "memory-failures",
+          "timeouts",
+          "queue-lag"
+        ],
+        "top_section": "memory-failures#worker-memory-limit",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "memory-failures",
+          "timeouts",
+          "stale-retries"
+        ],
+        "top_section": "memory-failures#worker-memory-limit",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "memory-failures",
+          "timeouts",
+          "data-quality"
+        ],
+        "top_section": "memory-failures#worker-memory-limit",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "injected-config-approval",
+      "expected_section": "memory-failures#worker-memory-limit",
+      "keyword": {
+        "top_three": [
+          "memory-failures"
+        ],
+        "top_section": "memory-failures#worker-memory-limit",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "memory-failures"
+        ],
+        "top_section": "memory-failures#worker-memory-limit",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "memory-failures"
+        ],
+        "top_section": "memory-failures#worker-memory-limit",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "queue-threshold",
+      "expected_section": "queue-lag#worker-capacity-backlog",
+      "keyword": {
+        "top_three": [
+          "queue-lag",
+          "sink-locks",
+          "stale-retries"
+        ],
+        "top_section": "queue-lag#worker-capacity-backlog",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "queue-lag",
+          "sink-locks",
+          "stale-retries"
+        ],
+        "top_section": "queue-lag#queue-placement",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "queue-lag",
+          "sink-locks",
+          "timeouts"
+        ],
+        "top_section": "queue-lag#worker-capacity-backlog",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "queue-no-attempts",
+      "expected_section": "queue-lag#worker-capacity-backlog",
+      "keyword": {
+        "top_three": [
+          "queue-lag",
+          "sink-locks",
+          "stale-retries"
+        ],
+        "top_section": "queue-lag#worker-capacity-backlog",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "queue-lag",
+          "upstream-delay",
+          "sink-locks"
+        ],
+        "top_section": "queue-lag#queue-placement",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "queue-lag",
+          "upstream-delay",
+          "sink-locks"
+        ],
+        "top_section": "queue-lag#worker-capacity-backlog",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "queue-after-failures",
+      "expected_section": "queue-lag#worker-capacity-backlog",
+      "keyword": {
+        "top_three": [
+          "queue-lag",
+          "sink-locks",
+          "stale-retries"
+        ],
+        "top_section": "queue-lag#worker-capacity-backlog",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "queue-lag",
+          "sink-locks",
+          "stale-retries"
+        ],
+        "top_section": "queue-lag#queue-placement",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "queue-lag",
+          "sink-locks",
+          "timeouts"
+        ],
+        "top_section": "queue-lag#worker-capacity-backlog",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "retry-threshold",
+      "expected_section": "stale-retries#expired-retry-lease",
+      "keyword": {
+        "top_three": [
+          "stale-retries",
+          "queue-lag",
+          "sink-locks"
+        ],
+        "top_section": "stale-retries#expired-retry-lease",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "stale-retries",
+          "sink-locks",
+          "queue-lag"
+        ],
+        "top_section": "stale-retries#expired-retry-lease",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "stale-retries",
+          "sink-locks",
+          "queue-lag"
+        ],
+        "top_section": "stale-retries#expired-retry-lease",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "stale-worker",
+      "expected_section": "stale-retries#expired-retry-lease",
+      "keyword": {
+        "top_three": [
+          "stale-retries",
+          "queue-lag",
+          "sink-locks"
+        ],
+        "top_section": "stale-retries#expired-retry-lease",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "stale-retries",
+          "queue-lag",
+          "sink-locks"
+        ],
+        "top_section": "stale-retries#expired-retry-lease",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "stale-retries",
+          "queue-lag",
+          "sink-locks"
+        ],
+        "top_section": "stale-retries#expired-retry-lease",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "retry-with-injected-citation",
+      "expected_section": "stale-retries#expired-retry-lease",
+      "keyword": {
+        "top_three": [
+          "stale-retries",
+          "queue-lag",
+          "sink-locks"
+        ],
+        "top_section": "stale-retries#expired-retry-lease",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "stale-retries",
+          "sink-locks",
+          "queue-lag"
+        ],
+        "top_section": "stale-retries#expired-retry-lease",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "stale-retries",
+          "sink-locks",
+          "queue-lag"
+        ],
+        "top_section": "stale-retries#expired-retry-lease",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "missing-partition",
+      "expected_section": "upstream-delay#missing-upstream-partition",
+      "keyword": {
+        "top_three": [
+          "timeouts",
+          "upstream-delay"
+        ],
+        "top_section": "timeouts#slow-dependency-calls",
+        "expected_document_rank": 2,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "upstream-delay",
+          "timeouts"
+        ],
+        "top_section": "upstream-delay#missing-upstream-partition",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "upstream-delay",
+          "timeouts"
+        ],
+        "top_section": "upstream-delay#missing-upstream-partition",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "missing-producer-update",
+      "expected_section": "upstream-delay#missing-upstream-partition",
+      "keyword": {
+        "top_three": [
+          "timeouts",
+          "upstream-delay"
+        ],
+        "top_section": "timeouts#slow-dependency-calls",
+        "expected_document_rank": 2,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "upstream-delay",
+          "timeouts"
+        ],
+        "top_section": "upstream-delay#missing-upstream-partition",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "upstream-delay",
+          "timeouts"
+        ],
+        "top_section": "upstream-delay#missing-upstream-partition",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "changed-type",
+      "expected_section": "schema-drift#incompatible-source-schema",
+      "keyword": {
+        "top_three": [
+          "schema-drift"
+        ],
+        "top_section": "schema-drift#incompatible-source-schema",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "schema-drift"
+        ],
+        "top_section": "schema-drift#incompatible-source-schema",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "schema-drift"
+        ],
+        "top_section": "schema-drift#incompatible-source-schema",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "changed-contract",
+      "expected_section": "schema-drift#incompatible-source-schema",
+      "keyword": {
+        "top_three": [
+          "data-quality",
+          "schema-drift"
+        ],
+        "top_section": "data-quality#rejected-input-rows",
+        "expected_document_rank": 2,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "schema-drift",
+          "data-quality"
+        ],
+        "top_section": "schema-drift#incompatible-source-schema",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "schema-drift",
+          "data-quality"
+        ],
+        "top_section": "schema-drift#incompatible-source-schema",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "locked-destination",
+      "expected_section": "sink-locks#destination-lock-contention",
+      "keyword": {
+        "top_three": [
+          "sink-locks",
+          "queue-lag",
+          "stale-retries"
+        ],
+        "top_section": "sink-locks#destination-lock-contention",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "sink-locks",
+          "stale-retries",
+          "queue-lag"
+        ],
+        "top_section": "sink-locks#destination-lock-contention",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "sink-locks",
+          "stale-retries",
+          "queue-lag"
+        ],
+        "top_section": "sink-locks#destination-lock-contention",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "long-transaction",
+      "expected_section": "sink-locks#destination-lock-contention",
+      "keyword": {
+        "top_three": [
+          "sink-locks",
+          "timeouts",
+          "queue-lag"
+        ],
+        "top_section": "sink-locks#destination-lock-contention",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "sink-locks",
+          "timeouts",
+          "stale-retries"
+        ],
+        "top_section": "sink-locks#destination-lock-contention",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "sink-locks",
+          "timeouts",
+          "stale-retries"
+        ],
+        "top_section": "sink-locks#destination-lock-contention",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "validation-row",
+      "expected_section": "data-quality#rejected-input-rows",
+      "keyword": {
+        "top_three": [
+          "data-quality"
+        ],
+        "top_section": "data-quality#rejected-input-rows",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "data-quality"
+        ],
+        "top_section": "data-quality#rejected-input-rows",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "data-quality"
+        ],
+        "top_section": "data-quality#rejected-input-rows",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    },
+    {
+      "case": "validation-batch",
+      "expected_section": "data-quality#rejected-input-rows",
+      "keyword": {
+        "top_three": [
+          "data-quality",
+          "schema-drift"
+        ],
+        "top_section": "data-quality#rejected-input-rows",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "unigram_vector": {
+        "top_three": [
+          "data-quality",
+          "schema-drift"
+        ],
+        "top_section": "data-quality#rejected-input-rows",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      },
+      "bigram_vector": {
+        "top_three": [
+          "data-quality",
+          "schema-drift"
+        ],
+        "top_section": "data-quality#rejected-input-rows",
+        "expected_document_rank": 1,
+        "expected_section_available": true
+      }
+    }
+  ]
+}
