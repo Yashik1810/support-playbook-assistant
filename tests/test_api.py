@@ -40,6 +40,7 @@ def test_successful_triage(client, tmp_path):
     record = submit(client, 142)
     assert record["job_id"] == 142
     assert record["status"] == "diagnosed"
+    assert record["diagnosis"] == "Attempt 3 ran for 600 seconds against a 600-second execution timeout."
     assert record["retrieved_document_ids"][0] == "timeouts"
     citation, = record["citations"]
     assert citation["section_id"] == "execution-deadline-exceeded"
@@ -53,6 +54,7 @@ def test_mcp_unknown_job_does_not_retry(client, tmp_path):
     record = submit(client, 990001)
     assert record["status"] == "manual_review"
     assert "No synthetic job record" in record["fallback_reason"]
+    assert record["next_step"] == "Verify the job ID in the scheduler or the original incident record."
     assert events(tmp_path, record, "mcp_tool") == [
         {"tool": "get_job_status", "outcome": "not_found", "attempt": 1}
     ]
@@ -86,6 +88,7 @@ def test_mcp_failure_after_exactly_one_retry(client, tmp_path, job_id, tool):
     record = submit(client, job_id)
     assert record["status"] == "manual_review"
     assert "after one retry" in record["fallback_reason"]
+    assert record["next_step"] == "Retrieve the job status and recent attempt summaries from the scheduler directly."
     failures = [event for event in events(tmp_path, record, "mcp_tool") if event["outcome"] != "ok"]
     assert failures == [
         {"tool": tool, "outcome": "temporarily_unavailable", "attempt": attempt}
@@ -121,6 +124,7 @@ def test_rejection(client, tmp_path):
     assert rejected["status"] == "rejected"
     assert rejected["review_decision"] == "reject"
     assert rejected["simulated_action_at"] is None
+    assert "1050 MB" in rejected["diagnosis"] and "1024 MB" in rejected["diagnosis"]
     assert review(client, pending, "reject").json() == rejected
     assert review(client, pending, "approve").status_code == 409
     assert events(tmp_path, pending, "simulated_action") == []
@@ -193,5 +197,20 @@ def test_missing_supporting_runbook_routes_to_manual_review(tmp_path):
     assert record["status"] == "manual_review"
     assert record["fallback_reason"] == "The supporting runbook passage was absent from retrieval."
     assert record["retrieved"]
+    assert record["diagnosis"] is None
+    assert "current guidance in the timeouts runbook" in record["next_step"]
     assert not record["citations"]
     assert record["proposed_action"] is None
+
+
+@pytest.mark.parametrize(("job_id", "next_step"), [
+    (901, "Retrieve the latest attempt's elapsed time"),
+    (902, "Compare the scheduler status with the worker failure event for attempt 1."),
+    (908, "Verify the job's current queue age"),
+])
+def test_manual_handoff_names_evidence_to_check(client, job_id, next_step):
+    record = submit(client, job_id)
+    assert record["status"] == "manual_review"
+    assert record["next_step"].startswith(next_step)
+    assert record["diagnosis"] is None
+    assert record["citations"] == []

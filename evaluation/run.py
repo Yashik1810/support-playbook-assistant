@@ -34,6 +34,8 @@ def evaluate() -> dict:
                 "case": case["case"],
                 "status": result["status"],
                 "status_correct": result["status"] == case["expected_status"],
+                "diagnosis": result["diagnosis"],
+                "next_step": result["next_step"],
                 "top_three": result["retrieved_document_ids"],
                 "citations": [f"{doc}#{section}" for doc, section in citations],
                 "fabricated_ids": sum(ref not in catalog for ref in citations),

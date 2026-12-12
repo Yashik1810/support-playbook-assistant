@@ -64,7 +64,10 @@ def create_app(state_dir: Path | None = None, *, runbooks: Path = RUNBOOKS) -> F
         job_id, reason = identify(body)
         graph_input = {"id": triage_id, "job_id": job_id}
         if reason:
-            graph_input["fallback_reason"] = reason
+            graph_input.update(
+                fallback_reason=reason,
+                next_step="Verify the affected job in the scheduler and submit one numeric job ID.",
+            )
         with tracing_context(enabled=False):
             state = request.app.state.graph.invoke(graph_input, thread(triage_id))
         response = TriageResponse.model_validate({**state, "created_at": created, "updated_at": now()})
