@@ -46,7 +46,7 @@ RULES = {
         "retrying",
         "retry_age_seconds", ge, 900,
         "The retry lease is {measurement} seconds old. The stale-lease threshold is {threshold} seconds.",
-        "Check the previous worker heartbeat before reviewing a simulated restart.",
+        "Check the previous worker heartbeat and confirm the worker is inactive before approving a simulated restart.",
         Action.RESTART,
     ),
     "upstream": Rule(
@@ -158,6 +158,22 @@ def assess(status: JobStatus, attempts: list[Attempt]) -> Finding | Handoff:
             f"The recorded measurement conflicts with the failure signal ({rule.measurement}).",
             f"Verify {MEASUREMENT_NAMES[rule.measurement]} against the recorded failure event.",
         )
+    if (
+        signal in {"deadline", "memory"}
+        and latest is not None
+        and not latest.signal
+        and latest.elapsed_seconds is not None
+        and status.timeout_seconds is not None
+        and latest.elapsed_seconds >= status.timeout_seconds
+        and latest.peak_memory_mb is not None
+        and status.memory_limit_mb is not None
+        and latest.peak_memory_mb >= status.memory_limit_mb
+    ):
+        return Handoff(
+            "The latest attempt reached both its execution timeout and worker memory limit without a cause code.",
+            f"Compare the scheduler deadline and worker eviction timestamps for attempt {latest.number}.",
+        )
+
     return Finding(signal, rule.diagnosis.format(
         measurement=measurement, threshold=threshold, attempt=latest.number if latest else None,
     ))

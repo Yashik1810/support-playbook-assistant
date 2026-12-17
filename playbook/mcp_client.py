@@ -2,6 +2,7 @@ import asyncio
 import os
 import sys
 from collections.abc import Callable
+from pathlib import Path
 from time import perf_counter
 
 from mcp import ClientSession, StdioServerParameters
@@ -23,8 +24,13 @@ class LookupFailure(Exception):
         self.outcome = outcome
 
 
-async def _lookup(job_id: int, audit: Callable[..., None]) -> tuple[JobStatus, list[Attempt]]:
-    params = StdioServerParameters(command=sys.executable, args=["-m", "playbook.mcp_server"])
+async def _lookup(
+    job_id: int, audit: Callable[..., None], fixtures: Path | None,
+) -> tuple[JobStatus, list[Attempt]]:
+    env = {"PLAYBOOK_MCP_JOB_FIXTURES": str(fixtures.resolve())} if fixtures else None
+    params = StdioServerParameters(
+        command=sys.executable, args=["-m", "playbook.mcp_server"], env=env,
+    )
     active_tool = "mcp_session"
     started = perf_counter()
     try:
@@ -67,5 +73,7 @@ async def _lookup(job_id: int, audit: Callable[..., None]) -> tuple[JobStatus, l
         raise LookupFailure("temporarily_unavailable") from None
 
 
-def lookup(job_id: int, audit: Callable[..., None]) -> tuple[JobStatus, list[Attempt]]:
-    return asyncio.run(_lookup(job_id, audit))
+def lookup(
+    job_id: int, audit: Callable[..., None], *, fixtures: Path | None = None,
+) -> tuple[JobStatus, list[Attempt]]:
+    return asyncio.run(_lookup(job_id, audit, fixtures))

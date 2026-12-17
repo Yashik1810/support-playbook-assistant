@@ -194,7 +194,7 @@
       "status": "awaiting_review",
       "status_correct": true,
       "diagnosis": "The retry lease is 900 seconds old. The stale-lease threshold is 900 seconds.",
-      "next_step": "Check the previous worker heartbeat before reviewing a simulated restart.",
+      "next_step": "Check the previous worker heartbeat and confirm the worker is inactive before approving a simulated restart.",
       "top_three": [
         "stale-retries",
         "sink-locks",
@@ -214,7 +214,7 @@
       "status": "awaiting_review",
       "status_correct": true,
       "diagnosis": "The retry lease is 901 seconds old. The stale-lease threshold is 900 seconds.",
-      "next_step": "Check the previous worker heartbeat before reviewing a simulated restart.",
+      "next_step": "Check the previous worker heartbeat and confirm the worker is inactive before approving a simulated restart.",
       "top_three": [
         "stale-retries",
         "queue-lag",
@@ -234,7 +234,7 @@
       "status": "awaiting_review",
       "status_correct": true,
       "diagnosis": "The retry lease is 2700 seconds old. The stale-lease threshold is 900 seconds.",
-      "next_step": "Check the previous worker heartbeat before reviewing a simulated restart.",
+      "next_step": "Check the previous worker heartbeat and confirm the worker is inactive before approving a simulated restart.",
       "top_three": [
         "stale-retries",
         "sink-locks",

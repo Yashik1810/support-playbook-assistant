@@ -33,6 +33,7 @@ Pass a numeric job reference in the ticket (for example, `Job #142`) or send the
 uv run --locked python -m evaluation.demo
 uv run --locked pytest -q
 uv run --locked python -m evaluation.run
+uv run --locked python -m evaluation.run_holdout
 uv run --locked python -m evaluation.compare_retrieval
 ```
 
@@ -63,16 +64,40 @@ The comparison uses the same MCP fixture fields and search query for all three m
 
 The two-word features moved the expected queue backlog section to first in three cases. On the mixed timeout and memory case, the expected timeout runbook still ranks second and the API cites its supporting section. Run `uv run --locked python -m evaluation.compare_retrieval --write` to reproduce the [case-level comparison](evaluation/retrieval-comparison.json).
 
-## Holdout for Day 4
+## Day 3 triage pilot
 
-The [six holdout scenarios](evaluation/holdout.json) have separate job fixtures, expected outcomes, and rationales. Codex authored them with knowledge of the service, so the cases provide a separate evaluation set with a known authorship limitation. Keep them out of Day 2 tuning and report the results separately from the 30-case benchmark. The [author brief](evaluation/holdout-brief.md) is available for a future independently authored set.
+Run `uv run --locked python -m evaluation.peer_trial` to repeat the four-case exercise. The runbook-only cases start with the raw synthetic job record and a list of runbooks. The assistant cases start with the API recommendation and can request the raw record or open a cited runbook. For each case, record a disposition and one defensible next step.
+
+| Mode | Correct disposition and next step | Runbook opens | Additional raw-record requests | Elapsed seconds |
+| --- | ---: | ---: | ---: | --- |
+| Runbooks only | 2/2 | 2 | 0 | 3.21, 2.77 |
+| Assistant | 2/2 | 1 | 0 | 10.54, 3.50 |
+
+Codex performed and scored this pilot with prior knowledge of the implementation. The timings include terminal interaction and model/tool overhead and cannot establish an engineer time saving. The [trial transcript](evaluation/peer-trial-results.json) captures the four responses. In the pilot, the stale-retry recommendation prompted a lookup of the approval prerequisite. The current recommendation asks the reviewer to check the previous worker heartbeat and confirm that the worker is inactive before approving a simulated restart.
+
+## Six-case holdout
+
+The [six scenarios](evaluation/holdout.json) were specified before Day 2 retrieval tuning. Codex authored them with knowledge of the implementation. The runner starts the real API and MCP subprocess with isolated fixtures and, in one case, removes the expected heading from a temporary runbook copy.
+
+| Run | Correct outcomes | Unsupported diagnoses | Fabricated citation IDs |
+| --- | ---: | ---: | ---: |
+| First pass | 5/6 | 1 | 0 |
+| After the fix | 6/6 | 0 | 0 |
+
+The first pass diagnosed a timeout on an attempt that had also reached its worker memory limit and carried no attempt-level cause code. The workflow now hands off that combination and asks the engineer to compare the scheduler deadline and worker eviction timestamps. The second pass is a regression check of that fix on the same scenarios.
+
+An outcome is correct when the disposition, proposed action, and expected citation agree with the case. The [holdout report](evaluation/holdout-results.json) includes the observed and expected next steps for review. Run `uv run --locked python -m evaluation.run_holdout --write` to reproduce the final measurements. The [author brief](evaluation/holdout-brief.md) describes how to commission a fresh set.
+
+## Résumé entry
+
+Built a Python ETL incident-triage service with FastAPI, LangGraph, read-only MCP tools, cited runbooks, and human approval for simulated actions. On a 30-case synthetic benchmark, retrieved the expected runbook in the top three and cited the expected section for all 20 answerable cases, correctly routed all 10 fallback cases, and produced zero fabricated citations.
 
 ## Workflow and storage
 
 - LangGraph runs lookup, retrieval, and response generation. A transient lookup error gets one retry. Job status, attempt history, and diagnostic measurements determine whether evidence supports a diagnosis.
 - The local index chunks Markdown by level-two heading, embeds each section as a sparse hashed TF-IDF vector in SQLite using individual words and adjacent pairs, and ranks documents by their highest-scoring section using cosine similarity. Search terms come from the failure signal and available measurement names in the MCP response. The response cites an expected supporting section only if the vector search returned it.
 - Response generation uses deterministic diagnostic rules and templates. Ticket text is used to find a job identifier. Retrieved runbook text is returned as evidence, and the workflow routes on typed metadata and code-defined review rules.
-- The API saves graph checkpoints to `.state/checkpoints.sqlite3` and triage records, the vector index, and audit events to `.state/playbook.sqlite3`. Set `PLAYBOOK_STATE_DIR` to change the location. The audit records stage latency, MCP outcome and attempt, retrieved IDs, and review transitions. It stores synthetic identifiers and fixed event fields. Review updates and approved action events commit in the same database transaction.
+- The API saves graph checkpoints to `.state/checkpoints.sqlite3` and triage records, the vector index, and audit events to `.state/playbook.sqlite3`. Set `PLAYBOOK_STATE_DIR` to change the location. The audit records stage latency, MCP outcome and attempt, retrieved IDs, and review transitions. It stores synthetic identifiers and fixed event fields. Response events identify the sections actually cited. A review event records the action, decision, checkpointed decision time, and status transition. Review updates and approved action events commit in the same database transaction. If that transaction fails, resubmitting the same decision after a restart preserves the original decision time and records the action once.
 
 ```sh
 sqlite3 .state/playbook.sqlite3 \

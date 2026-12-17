@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from datetime import datetime
 import os
 from pathlib import Path
 import re
@@ -37,7 +38,9 @@ def thread(triage_id: str) -> dict:
     return {"configurable": {"thread_id": triage_id}}
 
 
-def create_app(state_dir: Path | None = None, *, runbooks: Path = RUNBOOKS) -> FastAPI:
+def create_app(
+    state_dir: Path | None = None, *, runbooks: Path = RUNBOOKS, fixtures: Path | None = None,
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         directory = state_dir if state_dir is not None else Path(os.getenv("PLAYBOOK_STATE_DIR", ".state"))
@@ -49,7 +52,9 @@ def create_app(state_dir: Path | None = None, *, runbooks: Path = RUNBOOKS) -> F
             directory / "checkpoints.sqlite3", timeout=30, check_same_thread=False,
         )
         try:
-            app.state.graph = build_workflow(app.state.store, index, SqliteSaver(checkpoint_db))
+            app.state.graph = build_workflow(
+                app.state.store, index, SqliteSaver(checkpoint_db), fixtures=fixtures,
+            )
             yield
         finally:
             checkpoint_db.close()
@@ -111,18 +116,22 @@ def create_app(state_dir: Path | None = None, *, runbooks: Path = RUNBOOKS) -> F
             if state.get("review_decision") != body.decision:
                 raise HTTPException(409, "A different review decision was already recorded")
             timestamp = now()
+            # Checkpoints written before review timestamps were persisted use the projection time.
+            decision_time = state.get("reviewed_at")
+            reviewed_at = datetime.fromisoformat(decision_time) if decision_time else timestamp
             approved = body.decision == Decision.APPROVE
             reviewed = response.model_copy(update={
                 "status": Status(state["status"]),
                 "review_decision": body.decision,
-                "reviewed_at": timestamp,
+                "reviewed_at": reviewed_at,
                 "updated_at": timestamp,
                 "simulated_action_at": timestamp if approved else None,
             })
             store.save(db, reviewed)
             store.write_event(
                 db, triage_id, "review", started, previous_status=response.status,
-                status=reviewed.status, decision=body.decision,
+                status=reviewed.status, decision=body.decision, action=response.proposed_action,
+                reviewed_at=reviewed_at.isoformat(),
             )
             if approved:
                 store.write_event(

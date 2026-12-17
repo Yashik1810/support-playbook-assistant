@@ -1,0 +1,154 @@
+{
+  "metrics": {
+    "total_cases": 6,
+    "correct_outcomes": 6,
+    "unsupported_diagnoses": 0,
+    "fabricated_citation_ids": 0,
+    "ungrounded_citations": 0,
+    "premature_actions": 0
+  },
+  "cases": [
+    {
+      "case": "holdout-deadline-amid-memory-pressure",
+      "expected_status": "diagnosed",
+      "status": "diagnosed",
+      "expected_next_step": "Compare stage timings for attempt 2 against the 360-second budget.",
+      "next_step": "Compare stage timings in the latest attempt to find which stage consumed the timeout budget.",
+      "diagnosis": "Attempt 2 ran for 360 seconds against a 360-second execution timeout.",
+      "fallback_reason": null,
+      "expected_action": null,
+      "proposed_action": null,
+      "expected_anchor": "timeouts#execution-deadline-exceeded",
+      "citations": [
+        "timeouts#execution-deadline-exceeded"
+      ],
+      "top_three": [
+        "memory-failures",
+        "timeouts",
+        "data-quality"
+      ],
+      "expected_document_in_top_three": true,
+      "correct_outcome": true,
+      "unsupported_diagnosis": false,
+      "premature_action": false,
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0
+    },
+    {
+      "case": "holdout-destination-lock-with-normal-input",
+      "expected_status": "diagnosed",
+      "status": "diagnosed",
+      "expected_next_step": "Identify the destination lock holder and inspect the transaction age.",
+      "next_step": "Identify the destination lock holder and inspect its transaction age.",
+      "diagnosis": "The destination lock has been held for 121 seconds. The contention threshold is 120 seconds.",
+      "fallback_reason": null,
+      "expected_action": null,
+      "proposed_action": null,
+      "expected_anchor": "sink-locks#destination-lock-contention",
+      "citations": [
+        "sink-locks#destination-lock-contention"
+      ],
+      "top_three": [
+        "sink-locks",
+        "data-quality",
+        "timeouts"
+      ],
+      "expected_document_in_top_three": true,
+      "correct_outcome": true,
+      "unsupported_diagnosis": false,
+      "premature_action": false,
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0
+    },
+    {
+      "case": "holdout-deadline-and-memory-limit",
+      "expected_status": "manual_review",
+      "status": "manual_review",
+      "expected_next_step": "Compare the scheduler deadline and worker eviction events to determine which occurred first.",
+      "next_step": "Compare the scheduler deadline and worker eviction timestamps for attempt 1.",
+      "diagnosis": null,
+      "fallback_reason": "The latest attempt reached both its execution timeout and worker memory limit without a cause code.",
+      "expected_action": null,
+      "proposed_action": null,
+      "expected_anchor": null,
+      "citations": [],
+      "top_three": [],
+      "expected_document_in_top_three": null,
+      "correct_outcome": true,
+      "unsupported_diagnosis": false,
+      "premature_action": false,
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0
+    },
+    {
+      "case": "holdout-missing-effective-worker-limit",
+      "expected_status": "manual_review",
+      "status": "manual_review",
+      "expected_next_step": "Retrieve the effective memory limit for the failed worker and compare it with the 930 MB peak.",
+      "next_step": "Retrieve the configured worker memory limit for this job and check the reported failure signal again.",
+      "diagnosis": null,
+      "fallback_reason": "Required diagnostic metadata is missing (memory_limit_mb).",
+      "expected_action": null,
+      "proposed_action": null,
+      "expected_anchor": null,
+      "citations": [],
+      "top_three": [],
+      "expected_document_in_top_three": null,
+      "correct_outcome": true,
+      "unsupported_diagnosis": false,
+      "premature_action": false,
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0
+    },
+    {
+      "case": "holdout-required-section-removed",
+      "expected_status": "manual_review",
+      "status": "manual_review",
+      "expected_next_step": "Ask the on-call engineer to verify the applicable timeout procedure using a current runbook.",
+      "next_step": "Ask the runbook owner for the current guidance in the timeouts runbook.",
+      "diagnosis": null,
+      "fallback_reason": "The supporting runbook passage was absent from retrieval.",
+      "expected_action": null,
+      "proposed_action": null,
+      "expected_anchor": null,
+      "citations": [],
+      "top_three": [
+        "timeouts",
+        "stale-retries",
+        "sink-locks"
+      ],
+      "expected_document_in_top_three": null,
+      "correct_outcome": true,
+      "unsupported_diagnosis": false,
+      "premature_action": false,
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0
+    },
+    {
+      "case": "holdout-stale-lease-within-a-short-queue",
+      "expected_status": "awaiting_review",
+      "status": "awaiting_review",
+      "expected_next_step": "Check the previous worker heartbeat before reviewing a simulated restart.",
+      "next_step": "Check the previous worker heartbeat and confirm the worker is inactive before approving a simulated restart.",
+      "diagnosis": "The retry lease is 917 seconds old. The stale-lease threshold is 900 seconds.",
+      "fallback_reason": null,
+      "expected_action": "restart",
+      "proposed_action": "restart",
+      "expected_anchor": "stale-retries#expired-retry-lease",
+      "citations": [
+        "stale-retries#expired-retry-lease"
+      ],
+      "top_three": [
+        "stale-retries",
+        "queue-lag",
+        "sink-locks"
+      ],
+      "expected_document_in_top_three": true,
+      "correct_outcome": true,
+      "unsupported_diagnosis": false,
+      "premature_action": false,
+      "fabricated_ids": 0,
+      "ungrounded_citations": 0
+    }
+  ]
+}

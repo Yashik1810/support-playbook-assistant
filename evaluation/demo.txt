@@ -7,7 +7,7 @@ POST /triage [201] Job 142 timed out after its third attempt.
 POST /triage [201] Job 401 has an expired retry lease.
   Status: awaiting_review
   Diagnosis: The retry lease is 900 seconds old. The stale-lease threshold is 900 seconds.
-  Next step: Check the previous worker heartbeat before reviewing a simulated restart.
+  Next step: Check the previous worker heartbeat and confirm the worker is inactive before approving a simulated restart.
   Citation: stale-retries#expired-retry-lease
   Proposed action: restart
   Simulated actions in audit: 0

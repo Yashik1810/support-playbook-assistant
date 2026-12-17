@@ -1,4 +1,5 @@
 from functools import partial
+from pathlib import Path
 from time import perf_counter
 from typing import TypedDict
 
@@ -9,7 +10,7 @@ from playbook.diagnostics import Handoff, RULES, assess
 from playbook.mcp_client import LookupFailure, lookup
 from playbook.models import Decision, Status
 from playbook.retrieval import VectorIndex, evidence_query
-from playbook.store import Store
+from playbook.store import Store, now
 
 
 LOOKUP_HANDOFFS = {
@@ -43,9 +44,10 @@ class State(TypedDict, total=False):
     next_step: str
     proposed_action: str
     review_decision: str
+    reviewed_at: str
 
 
-def build_workflow(store: Store, index: VectorIndex, checkpointer):
+def build_workflow(store: Store, index: VectorIndex, checkpointer, *, fixtures: Path | None = None):
     def lookup_incident(state: State) -> dict:
         started = perf_counter()
         if state.get("fallback_reason"):
@@ -55,7 +57,7 @@ def build_workflow(store: Store, index: VectorIndex, checkpointer):
         for attempt in (1, 2):
             audit = partial(store.audit, state["id"], "mcp_tool", attempt=attempt)
             try:
-                metadata, attempts = lookup(state["job_id"], audit)
+                metadata, attempts = lookup(state["job_id"], audit, fixtures=fixtures)
             except LookupFailure as error:
                 outcome = error.outcome
                 if outcome == "temporarily_unavailable" and attempt == 1:
@@ -92,7 +94,10 @@ def build_workflow(store: Store, index: VectorIndex, checkpointer):
         rule = RULES[state["signal"]]
         citations = [p for p in state["retrieved"]
                      if (p["document_id"], p["section_id"]) == (rule.document, rule.section)]
-        store.audit(state["id"], "response", started, outcome="cited" if citations else "missing_passage")
+        store.audit(
+            state["id"], "response", started, outcome="cited" if citations else "missing_passage",
+            citation_ids=[f"{p['document_id']}#{p['section_id']}" for p in citations],
+        )
         if not citations:
             return {
                 "fallback_reason": "The supporting runbook passage was absent from retrieval.",
@@ -106,7 +111,10 @@ def build_workflow(store: Store, index: VectorIndex, checkpointer):
         }
         if rule.action:
             response["proposed_action"] = rule.action.value
-            store.audit(state["id"], "approval_requested", started, action=rule.action)
+            store.audit(
+                state["id"], "approval_requested", started,
+                status=Status.PENDING, action=rule.action,
+            )
         return response
 
     def fallback(state: State) -> dict:
@@ -118,6 +126,7 @@ def build_workflow(store: Store, index: VectorIndex, checkpointer):
         decision = Decision(interrupt({"proposed_action": state["proposed_action"]}))
         return {
             "review_decision": decision.value,
+            "reviewed_at": now().isoformat(),
             "status": Status.APPROVED.value if decision == Decision.APPROVE else Status.REJECTED.value,
         }
 

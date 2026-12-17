@@ -1,0 +1,34 @@
+[
+  {
+    "method": "runbooks",
+    "job_id": 401,
+    "seconds_to_answer": 3.21,
+    "runbook_opens": 1,
+    "evidence_requests": 0,
+    "answer": "Review candidate. Verify attempt 2's previous worker heartbeat and inactivity before a simulated restart."
+  },
+  {
+    "method": "assistant",
+    "job_id": 402,
+    "seconds_to_answer": 10.54,
+    "runbook_opens": 1,
+    "evidence_requests": 0,
+    "answer": "Review candidate. Match the heartbeat to the lease owning attempt and confirm the worker is inactive before approving a simulated restart."
+  },
+  {
+    "method": "assistant",
+    "job_id": 902,
+    "seconds_to_answer": 3.5,
+    "runbook_opens": 0,
+    "evidence_requests": 0,
+    "answer": "Manual review. Compare the scheduler deadline and the worker failure event for attempt 1 before attributing a cause."
+  },
+  {
+    "method": "runbooks",
+    "job_id": 901,
+    "seconds_to_answer": 2.77,
+    "runbook_opens": 1,
+    "evidence_requests": 0,
+    "answer": "Manual review. Retrieve the latest attempt's start and finish times and compare its elapsed time with the 200-second timeout."
+  }
+]

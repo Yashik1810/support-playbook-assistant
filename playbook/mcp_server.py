@@ -1,6 +1,7 @@
 """Read-only MCP tools over stdio for the synthetic ETL platform."""
 
 import json
+import os
 from pathlib import Path
 from typing import Generic, Literal, TypeVar
 
@@ -21,7 +22,10 @@ class LookupResult(BaseModel, Generic[T]):
 
 server = FastMCP("synthetic-etl")
 read_only = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
-jobs = json.loads((Path(__file__).parent / "data" / "jobs.json").read_text(encoding="utf-8"))
+fixture_file = Path(os.environ.get(
+    "PLAYBOOK_MCP_JOB_FIXTURES", Path(__file__).parent / "data" / "jobs.json",
+))
+jobs = json.loads(fixture_file.read_text(encoding="utf-8"))
 
 
 def lookup(job_id: int, field: str) -> dict:
